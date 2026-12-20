@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4f46e5">
+    <title>Ceklis Utang - Riyal (SAR) & Rupiah (IDR)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-switch { animation: fadeSlideUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .filter-btn { transition: all 0.2s ease; }
+        .filter-btn:active { transform: scale(0.94); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen pb-28">
+
+    <!-- Layar Login & Buat Akun (Email + Password) -->
+    <div id="auth-screen" class="fixed inset-0 z-[70] bg-gradient-to-br from-indigo-50 via-white to-slate-100 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-sm bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border border-slate-200/80 p-6 sm:p-7">
+            <div class="flex flex-col items-center text-center mb-6">
+                <div class="w-14 h-14 bg-indigo-600 text-white rounded-2xl shadow-md flex items-center justify-center mb-3">
+                    <i data-lucide="check-square" class="w-7 h-7"></i>
+                </div>
+                <h1 class="text-xl font-bold text-slate-900">Ceklis Utang</h1>
+                <p class="text-xs text-slate-500 mt-0.5">Masuk dengan email & password Anda</p>
+            </div>
+            <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl mb-5">
+                <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-xl text-xs font-bold bg-white text-indigo-600 shadow-sm transition">Masuk</button>
+                <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-700 transition">Buat Akun</button>
+            </div>
+            <div id="auth-error" class="hidden mb-4 text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></div>
+            <form id="login-form" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email</label>
+                    <input type="email" id="login-email" required placeholder="nama@email.com" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+                    <div class="relative">
+                        <input type="password" id="login-password" required placeholder="Masukkan password" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><i data-lucide="eye" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition mt-2">Masuk ke Aplikasi</button>
+            </form>
+            <form id="register-form" class="hidden space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email</label>
+                    <input type="email" id="reg-email" required placeholder="nama@email.com" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+                    <div class="relative">
+                        <input type="password" id="reg-password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="button" onclick="togglePasswordVisibility('reg-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><i data-lucide="eye" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Konfirmasi Password</label>
+                    <input type="password" id="reg-password-confirm" required minlength="6" placeholder="Ulangi password" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition mt-2">Daftar & Masuk</button>
+            </form>
+            <p class="text-[11px] text-slate-400 text-center mt-5">Akun disimpan secara lokal di perangkat Anda.</p>
+        </div>
+    </div>
+
+    <!-- Layar Kunci / Login Sidik Jari -->
+    <div id="biometric-lock-screen" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white">
+        <div class="w-full max-w-xs bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl p-7 text-center shadow-2xl">
+            <div class="w-16 h-16 bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="fingerprint" class="w-9 h-9"></i>
+            </div>
+            <h2 class="text-lg font-bold tracking-tight">Ceklis Utang Terkunci</h2>
+            <p class="text-xs text-slate-300 mt-1 mb-6">Sentuh sensor sidik jari atau gunakan kunci layar perangkat untuk masuk</p>
+            <p id="biometric-lock-error" class="hidden text-[11px] text-rose-200 bg-rose-500/20 border border-rose-400/30 rounded-xl px-3 py-2 mb-4"></p>
+            <button type="button" onclick="unlockWithBiometric()" class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-indigo-500 hover:bg-indigo-400 active:scale-95 text-white text-sm font-bold shadow-lg transition">
+                <i data-lucide="fingerprint" class="w-4 h-4"></i>
+                <span>Masuk dengan Sidik Jari</span>
+            </button>
+            <button type="button" onclick="bypassLockForDemo()" class="w-full mt-3 py-2 text-[11px] font-medium text-slate-300 hover:text-white transition">
+                Buka sementara (jika sensor tidak tersedia)
+            </button>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div id="header-check-icon" class="bg-indigo-600 text-white p-2 rounded-xl shadow-sm transition-colors duration-300 flex-shrink-0">
+                    <i data-lucide="check-square" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-bold text-base sm:text-lg text-slate-900 leading-tight truncate">Ceklis Utang</h1>
+                        <span id="all-done-badge" class="hidden inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full flex-shrink-0">
+                    <p id="header-user-subtitle" class="text-xs text-slate-500 truncate">Terpisah ketat: Riyal (SAR) & Rupiah (IDR)</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+                <button type="button" id="biometric-settings-btn" onclick="openBiometricModal()" title="Pengaturan Sidik Jari" class="inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 p-2.5 rounded-xl border border-slate-200 transition">
+                    <i data-lucide="fingerprint" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="logoutUser()" title="Keluar Akun" class="inline-flex items-center justify-center bg-rose-50 hover:bg-rose-100 text-rose-600 p-2.5 rounded-xl border border-rose-200 transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="openBackupModal()" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 transition">
+                    <i data-lucide="folder-down" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Backup</span>
+                </button>
+                <button type="button" onclick="openModal()" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm transition">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Tambah</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 mt-5 space-y-5">
+
+        <!-- (1) Dashboard Progres & Rincian Per Platform (Toggle SAR/IDR Digabung ke Header) -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <h2 id="dashboard-currency-title" class="text-sm font-bold text-slate-800 truncate">Progres Pembayaran (Riyal SAR)</h2>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    <span id="progress-text" class="text-xs sm:text-sm font-bold text-indigo-600">0% Lunas</span>
+                    <!-- Toggle Switch SAR/IDR Rapat Tanpa Celah di Samping Kanan -->
+                    <div class="relative inline-grid grid-cols-2 items-center bg-slate-200/80 p-0.5 rounded-full border border-slate-300/60 shadow-inner">
+                        <div id="curr-switch-thumb" class="absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-indigo-600 shadow-sm transition-all duration-300 ease-out"></div>
+                        <button type="button" id="curr-tab-SAR" onclick="setCurrencyTab('SAR')" class="relative z-10 flex items-center justify-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold text-white transition-colors duration-200">
+                            <span>SAR</span>
+                            <span id="count-badge-SAR" class="text-[9px] px-1 rounded-full bg-white/25 text-white">0</span>
+                        </button>
+                        <button type="button" id="curr-tab-IDR" onclick="setCurrencyTab('IDR')" class="relative z-10 flex items-center justify-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold text-slate-600 hover:text-slate-900 transition-colors duration-200">
+                            <span>IDR</span>
+                            <span id="count-badge-IDR" class="text-[9px] px-1 rounded-full bg-slate-300/70 text-slate-700">0</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-3 mb-4 overflow-hidden">
+                <div id="progress-bar" class="bg-indigo-600 h-3 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 min-w-0">
+                    <p class="text-[10px] text-slate-500 mb-0.5 truncate">Total Tagihan</p>
+                    <p id="total-amount" class="text-xs sm:text-sm font-bold text-slate-900 truncate">0,00 SAR</p>
+                </div>
+                <div class="bg-emerald-50 rounded-xl p-3 border border-emerald-100 min-w-0">
+                    <p class="text-[10px] text-emerald-700 mb-0.5 truncate">Sudah Dibayar</p>
+                    <p id="paid-amount" class="text-xs sm:text-sm font-bold text-emerald-700 truncate">0,00 SAR</p>
+                </div>
+                <div class="bg-rose-50 rounded-xl p-3 border border-rose-100 min-w-0">
+                    <p class="text-[10px] text-rose-700 mb-0.5 truncate">Sisa Tagihan</p>
+                    <p id="remaining-amount" class="text-xs sm:text-sm font-bold text-rose-700 truncate">0,00 SAR</p>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-slate-100">
+                <h3 class="text-xs font-semibold text-slate-600 mb-2.5">Rincian Per Platform (Khusus Mata Uang Aktif)</h3>
+                <div id="category-totals-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+            </div>
+        </section>
+
+        <!-- (3) Ceklis Per Cicilan Interaktif -->
+        <section id="monthly-checklist-section" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-bold text-slate-900">Ceklis Per Cicilan</h2>
+                <button type="button" id="clear-paid-btn" onclick="clearPaidDebts()" class="hidden text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg transition">
+                    Hapus Lunas
+                </button>
+            </div>
+            <div id="monthly-checklist-grid" class="space-y-3"></div>
+        </section>
+
+        <!-- (4) Histori Transaksi -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h2 id="history-title" class="text-sm font-bold text-slate-900">Histori Transaksi (SAR)</h2>
+                    <p id="history-count" class="text-xs text-slate-500">0 transaksi</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span id="history-all-done-check" class="hidden w-6 h-6 rounded-full bg-emerald-500 text-white items-center justify-center shadow-sm">
+                        <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
+                    </span>
+                    <span id="history-status-badge" class="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Semua Status</span>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 mb-3">
+                <div class="bg-rose-50/70 rounded-xl p-2.5 border border-rose-100">
+                    <p class="text-[10px] font-medium text-rose-700">Sisa Setoran</p>
+                    <p id="history-remaining-amount" class="text-xs font-bold text-rose-700 mt-0.5">0,00 SAR</p>
+                </div>
+                <div class="bg-indigo-50/70 rounded-xl p-2.5 border border-indigo-100">
+                    <p class="text-[10px] font-medium text-indigo-700">Berapa Kali Setoran</p>
+                    <p id="history-installment-count" class="text-xs font-bold text-indigo-700 mt-0.5">0x sisa (0/0 lunas)</p>
+                </div>
+            </div>
+            <div id="history-list" class="space-y-2.5"></div>
+            <div id="empty-state" class="hidden text-center py-8">
+                <div class="w-11 h-11 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-2.5">
+                    <i data-lucide="inbox" class="w-5 h-5"></i>
+                </div>
+                <p class="text-xs font-semibold text-slate-700">Belum ada tagihan</p>
+                <p id="empty-state-desc" class="text-[11px] text-slate-500 mt-0.5">Klik + Tambah untuk mencatat.</p>
+            </div>
+        </section>
+
+        <!-- Histori Selesai (Collapsible) -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-emerald-200/80">
+            <button type="button" onclick="toggleCompletedHistory()" class="w-full flex items-center justify-between gap-2 text-left">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h2 class="text-sm font-bold text-slate-900">Histori Selesai (Lunas)</h2>
+                        <p id="completed-history-summary" class="text-[11px] text-emerald-700 font-medium truncate">0 transaksi • 0,00 SAR</p>
+                    </div>
+                </div>
+                <span id="completed-history-chevron" class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center transition-transform duration-200">
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                </span>
+            </button>
+            <div id="completed-history-body" class="hidden mt-3 pt-3 border-t border-emerald-100">
+                <div id="completed-history-list" class="space-y-2"></div>
+            </div>
+        </section>
+
+        <!-- (5) Filter Status -->
+        <section class="flex justify-center pt-1">
+            <div id="status-filter-pills" class="inline-flex items-center bg-white border border-slate-200 p-1 rounded-2xl shadow-sm gap-1">
+                <button type="button" data-status="all" class="status-pill px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition">Semua</button>
+                <button type="button" data-status="unpaid" class="status-pill px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition">Belum Dibayar</button>
+                <button type="button" data-status="paid" class="status-pill px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition">Sudah Lunas</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Floating Bottom Bar: Filter Kategori -->
+    <nav class="fixed bottom-3 left-0 right-0 z-40 px-4 pointer-events-none">
+        <div class="max-w-3xl mx-auto pointer-events-auto">
+            <div class="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 shadow-lg p-1.5 grid grid-cols-5 gap-1.5" id="category-filters">
+                <button data-filter="Semua" class="filter-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-indigo-600 text-white shadow-sm font-semibold">
+                    <i data-lucide="layout-grid" class="w-4 h-4 mb-0.5"></i><span class="text-[11px]">Semua</span>
+                </button>
+                <button data-filter="Tabby" class="filter-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-slate-50 text-slate-600 hover:bg-slate-100 font-medium">
+                    <i data-lucide="shopping-bag" class="w-4 h-4 mb-0.5"></i><span class="text-[11px]">Tabby</span>
+                </button>
+                <button data-filter="Tamara" class="filter-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-slate-50 text-slate-600 hover:bg-slate-100 font-medium">
+                    <i data-lucide="tag" class="w-4 h-4 mb-0.5"></i><span class="text-[11px]">Tamara</span>
+                </button>
+                <button data-filter="Bank" class="filter-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-slate-50 text-slate-600 hover:bg-slate-100 font-medium">
+                    <i data-lucide="landmark" class="w-4 h-4 mb-0.5"></i><span class="text-[11px]">Bank</span>
+                </button>
+                <button data-filter="Lainnya" class="filter-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-slate-50 text-slate-600 hover:bg-slate-100 font-medium">
+                    <i data-lucide="more-horizontal" class="w-4 h-4 mb-0.5"></i><span class="text-[11px]">Lainnya</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- (6) Modal Tambah / Edit -->
+    <div id="debt-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-xl border border-slate-200 overflow-hidden max-h-[90vh] overflow-y-auto">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10">
+                <h3 id="modal-title" class="font-bold text-slate-900">Tambah Setoran Baru</h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="debt-form" class="p-5 space-y-4">
+                <input type="hidden" id="edit-id" value="">
+                <input type="hidden" id="input-store" value="">
+                <input type="hidden" id="input-category" value="Tabby">
+                <input type="hidden" id="input-currency" value="SAR">
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-2">Mata Uang Transaksi</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="modal-curr-SAR" onclick="setModalCurrency('SAR')" class="py-2.5 px-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-800 text-xs font-bold transition">Riyal (SAR)</button>
+                        <button type="button" id="modal-curr-IDR" onclick="setModalCurrency('IDR')" class="py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold transition">Rupiah (IDR)</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-2">Platform / Kategori</label>
+                    <div id="category-picker-grid" class="grid grid-cols-2 gap-2">
+                        <button type="button" data-cat="Tabby" class="cat-chip flex items-center gap-2 p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 text-xs font-bold transition">Tabby</button>
+                        <button type="button" data-cat="Tamara" class="cat-chip flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold transition">Tamara</button>
+                        <button type="button" data-cat="Bank" class="cat-chip flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold transition">Bank</button>
+                        <button type="button" data-cat="Lainnya" class="cat-chip flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold transition">Lainnya</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-2">Tempat Beli / Toko (Opsional)</label>
+                    <div id="store-grid" class="grid grid-cols-3 gap-1.5">
+                        <button type="button" data-store="Noon" class="store-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 transition">Noon</button>
+                        <button type="button" data-store="Shein" class="store-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 transition">Shein</button>
+                        <button type="button" data-store="Amazon" class="store-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 transition">Amazon</button>
+                        <button type="button" data-store="Trendyol" class="store-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 transition">Trendyol</button>
+                        <button type="button" data-store="Jarir" class="store-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 transition">Jarir</button>
+                        <button type="button" data-store="Extra" class="store-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 transition">Extra</button>
+                        <button type="button" data-store="Namshi" class="store-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 transition">Namshi</button>
+                        <button type="button" data-store="Nike" class="store-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 transition">Nike</button>
+                        <button type="button" data-store="Lainnya" class="store-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 transition">Lainnya</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Tagihan / Keterangan</label>
+                    <input type="text" id="input-title" placeholder="Contoh: Belanja Sepatu" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label id="label-amount" class="block text-xs font-semibold text-slate-700 mb-1.5">Total Harga (SAR)</label>
+                        <input type="number" id="input-amount" step="0.01" min="0.01" placeholder="700.00" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label id="label-due" class="block text-xs font-semibold text-slate-700 mb-1.5">Jatuh Tempo ke-1</label>
+                        <input type="date" id="input-due" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <div id="tenor-container">
+                    <label class="block text-xs font-semibold text-slate-700 mb-2">Bagi Cicilan (Tenor 1–12 Bulan)</label>
+                    <input type="hidden" id="input-tenor" value="1">
+                    <div id="tenor-grid" class="grid grid-cols-4 gap-1.5">
+                        <button type="button" data-tenor="1" class="tenor-chip py-2 px-1 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-700 text-xs font-bold transition">1x Lunas</button>
+                        <button type="button" data-tenor="2" class="tenor-chip py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold transition">2 Bln</button>
+                        <button type="button" data-tenor="3" class="tenor-chip py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold transition">3 Bln</button>
+                        <button type="button" data-tenor="4" class="tenor-chip py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold transition">4 Bln</button>
+                        <button type="button" data-tenor="5" class="tenor-chip py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold transition">5 Bln</button>
+                        <button type="button" data-tenor="6" class="tenor-chip py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold transition">6 Bln</button>
+                        <button type="button" data-tenor="7" class="tenor-chip py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold transition">7 Bln</button>
+                        <button type="button" data-tenor="8" class="tenor-chip py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold transition">8 Bln</button>
+                        <button type="button" data-tenor="9" class="tenor-chip py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold transition">9 Bln</button>
+                        <button type="button" data-tenor="10" class="tenor-chip py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold transition">10 Bln</button>
+                        <button type="button" data-tenor="11" class="tenor-chip py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold transition">11 Bln</button>
+                        <button type="button" data-tenor="12" class="tenor-chip py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold transition">12 Bln</button>
+                    </div>
+                    <p id="installment-preview" class="text-[11px] font-medium text-indigo-600 mt-2 hidden"></p>
+                </div>
+
+                <div class="pt-2 flex gap-2 justify-end">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition">Batal</button>
+                    <button id="modal-submit-btn" type="submit" class="px-5 py-2.5 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm transition">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- (7) Modal Backup & Restore JSON -->
+    <!-- Modal Pengaturan Sidik Jari -->
+    <div id="biometric-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl w-full max-w-sm shadow-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                        <i data-lucide="fingerprint" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-sm">Login Sidik Jari</h3>
+                        <p class="text-[11px] text-slate-500">Gunakan sensor biometrik HP Anda</p>
+                    </div>
+                </div>
+                <button onclick="closeBiometricModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div id="biometric-status-box" class="rounded-xl p-3 border border-slate-200 bg-slate-50 text-xs text-slate-700 flex items-center justify-between">
+                    <span class="font-semibold">Status Kunci Sidik Jari</span>
+                    <span id="biometric-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Nonaktif</span>
+                </div>
+                <p id="biometric-support-note" class="text-[11px] text-slate-500 leading-relaxed"></p>
+                <div class="space-y-2">
+                    <button type="button" id="btn-enable-biometric" onclick="enableBiometricLock()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+                        Aktifkan Sidik Jari
+                    </button>
+                    <button type="button" id="btn-lock-now" onclick="lockAppNow()" class="hidden w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                        Kunci Aplikasi Sekarang
+                    </button>
+                    <button type="button" id="btn-disable-biometric" onclick="disableBiometricLock()" class="hidden w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition">
+                        Nonaktifkan Sidik Jari
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Hapus -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl w-full max-w-xs p-5 shadow-xl border border-slate-200 text-center">
+            <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3"><i data-lucide="trash-2" class="w-6 h-6"></i></div>
+            <h3 class="font-bold text-slate-900 mb-1">Hapus Tagihan?</h3>
+            <p class="text-xs text-slate-500 mb-5">Data yang dihapus tidak dapat dikembalikan.</p>
+            <div class="flex gap-2 justify-center">
+                <button onclick="closeConfirmModal()" class="flex-1 px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Batal</button>
+                <button id="confirm-delete-btn" class="flex-1 px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-20 right-5 z-50 pointer-events-none transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-message">Berhasil</span>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'ceklis_utang_sar_idr_v1';
+        const BIO_ENABLED_KEY = 'ceklis_utang_bio_enabled';
+        const BIO_CRED_ID_KEY = 'ceklis_utang_bio_cred_id';
+        const AUTH_USERS_KEY = 'ceklis_utang_users';
+        const AUTH_SESSION_KEY = 'ceklis_utang_session';
+        const defaultDebts = [
+            { id: 'sar-1', currency: 'SAR', category: 'Tabby', store: 'Noon', title: 'Cicilan 1/3 - Belanja Noon', amount: 150.00, dueDate: '2026-12-25', paid: false },
+            { id: 'sar-2', currency: 'SAR', category: 'Tabby', store: 'Noon', title: 'Cicilan 2/3 - Belanja Noon', amount: 150.00, dueDate: '2027-01-25', paid: false },
+            { id: 'sar-3', currency: 'SAR', category: 'Tabby', store: 'Noon', title: 'Cicilan 3/3 - Belanja Noon', amount: 150.00, dueDate: '2027-02-25', paid: true },
+            { id: 'sar-4', currency: 'SAR', category: 'Tamara', store: 'Nike', title: 'Sepatu Lari', amount: 420.00, dueDate: '2026-12-28', paid: false },
+            { id: 'sar-5', currency: 'SAR', category: 'Bank', store: '', title: 'Tagihan Kartu Kredit', amount: 850.00, dueDate: '2026-12-15', paid: true },
+            { id: 'idr-1', currency: 'IDR', category: 'Bank', store: '', title: 'Cicilan 1/2 - Kartu Kredit BCA', amount: 1500000, dueDate: '2026-12-27', paid: false },
+            { id: 'idr-2', currency: 'IDR', category: 'Bank', store: '', title: 'Cicilan 2/2 - Kartu Kredit BCA', amount: 1500000, dueDate: '2027-01-27', paid: false },
+            { id: 'idr-3', currency: 'IDR', category: 'Lainnya', store: 'Amazon', title: 'Aksesoris Meja', amount: 650000, dueDate: '2026-12-18', paid: true }
+        ];
+
+        function normalizeDebts(items) {
+            return items.map((d, idx) => ({
+                id: String(d.id || `${Date.now()}-${idx}`),
+                currency: d.currency === 'IDR' ? 'IDR' : 'SAR',
+                category: d.category || 'Lainnya',
+                store: d.store || '',
+                title: String(d.title || 'Tagihan'),
+                amount: Number(d.amount || 0),
+                dueDate: String(d.dueDate || '2026-12-25'),
+                paid: Boolean(d.paid)
+            }));
+        }
+
+        function loadDebts() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return normalizeDebts(parsed);
+                }
+            } catch (e) {}
+            return defaultDebts;
+        }
+
+        let debts = loadDebts();
+        let currentCurrency = 'SAR';
+        let currentCategory = 'Semua';
+        let currentStatus = 'all';
+        let pendingDeleteIds = [];
+        let clearPaidMode = false;
+        let showCompletedHistory = false;
+
+        const categoryBadges = {
+            'Tabby': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            'Tamara': 'bg-amber-50 text-amber-700 border-amber-200',
+            'Bank': 'bg-blue-50 text-blue-700 border-blue-200',
+            'Lainnya': 'bg-slate-100 text-slate-700 border-slate-200'
+        };
+
+        function formatMoney(num, curr = currentCurrency) {
+            const val = Number(num || 0);
+            if (curr === 'IDR') return 'Rp ' + val.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            return val.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' SAR';
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            return `${d} ${months[(m || 1) - 1]} ${y}`;
+        }
+
+        function isOverdue(dueDateStr, paid) {
+            if (paid) return false;
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const [y, m, d] = dueDateStr.split('-').map(Number);
+            return new Date(y, (m || 1) - 1, d) < today;
+        }
+
+        function addMonths(dateStr, months) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dt = new Date(y, (m || 1) - 1 + months, d);
+            return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2400);
+        }
+
+        function saveData() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(debts)); } catch (e) {}
+            renderApp();
+        }
+
+        function setCurrencyTab(curr) {
+            currentCurrency = curr === 'IDR' ? 'IDR' : 'SAR';
+            const thumb = document.getElementById('curr-switch-thumb');
+            const sarBtn = document.getElementById('curr-tab-SAR');
+            const idrBtn = document.getElementById('curr-tab-IDR');
+            const sarBadge = document.getElementById('count-badge-SAR');
+            const idrBadge = document.getElementById('count-badge-IDR');
+            if (currentCurrency === 'SAR') {
+                thumb.style.transform = 'translateX(0%)';
+                thumb.className = 'absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-indigo-600 shadow-sm transition-all duration-300 ease-out';
+                sarBtn.className = 'relative z-10 flex items-center justify-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold text-white transition-colors duration-200';
+                idrBtn.className = 'relative z-10 flex items-center justify-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold text-slate-600 hover:text-slate-900 transition-colors duration-200';
+                sarBadge.className = 'text-[9px] px-1 rounded-full bg-white/25 text-white';
+                idrBadge.className = 'text-[9px] px-1 rounded-full bg-slate-300/70 text-slate-700';
+            } else {
+                thumb.style.transform = 'translateX(100%)';
+                thumb.className = 'absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-emerald-600 shadow-sm transition-all duration-300 ease-out';
+                idrBtn.className = 'relative z-10 flex items-center justify-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold text-white transition-colors duration-200';
+                sarBtn.className = 'relative z-10 flex items-center justify-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold text-slate-600 hover:text-slate-900 transition-colors duration-200';
+                idrBadge.className = 'text-[9px] px-1 rounded-full bg-white/25 text-white';
+                sarBadge.className = 'text-[9px] px-1 rounded-full bg-slate-300/70 text-slate-700';
+            }
+            renderApp();
+        }
+
+        function setModalCurrency(curr) {
+            const c = curr === 'IDR' ? 'IDR' : 'SAR';
+            document.getElementById('input-currency').value = c;
+            const sarBtn = document.getElementById('modal-curr-SAR');
+            const idrBtn = document.getElementById('modal-curr-IDR');
+            const amt = document.getElementById('input-amount');
+            if (c === 'SAR') {
+                sarBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-800 text-xs font-bold transition';
+                idrBtn.className = 'py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold transition';
+                document.getElementById('label-amount').textContent = document.getElementById('edit-id').value ? 'Nominal (SAR)' : 'Total Harga (SAR)';
+                amt.step = '0.01'; amt.placeholder = '700.00';
+            } else {
+                idrBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 text-xs font-bold transition';
+                sarBtn.className = 'py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold transition';
+                document.getElementById('label-amount').textContent = document.getElementById('edit-id').value ? 'Nominal (IDR)' : 'Total Harga (IDR)';
+                amt.step = '1'; amt.placeholder = '1500000';
+            }
+            updateInstallmentPreview();
+        }
+
+        function togglePaid(id) {
+            const idx = debts.findIndex(d => d.id === id);
+            if (idx === -1) return;
+            debts[idx].paid = !debts[idx].paid;
+            saveData();
+            showToast(debts[idx].paid ? 'Ditandai lunas!' : 'Ditandai belum dibayar');
+        }
+
+        function toggleCompletedHistory() {
+            showCompletedHistory = !showCompletedHistory;
+            document.getElementById('completed-history-body').classList.toggle('hidden', !showCompletedHistory);
+            document.getElementById('completed-history-chevron').classList.toggle('rotate-180', showCompletedHistory);
+        }
+
+        function openBackupModal() { const m = document.getElementById('backup-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+        function closeBackupModal() { const m = document.getElementById('backup-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+        // --- Fitur Login & Buat Akun (Email + Password) ---
+        function getUsers() { try { return JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || '[]'); } catch (e) { return []; } }
+        function saveUsers(u) { try { localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(u)); } catch (e) {} }
+        function getCurrentSession() { try { return JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || 'null'); } catch (e) { return null; } }
+        function showAuthError(msg) {
+            const el = document.getElementById('auth-error');
+            if (!msg) { el.classList.add('hidden'); el.textContent = ''; }
+            else { el.textContent = msg; el.classList.remove('hidden'); }
+        }
+        function switchAuthTab(tab) {
+            showAuthError('');
+            const isLogin = tab === 'login';
+            document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+            document.getElementById('register-form').classList.toggle('hidden', isLogin);
+            document.getElementById('tab-login').className = isLogin ? 'py-2 rounded-xl text-xs font-bold bg-white text-indigo-600 shadow-sm transition' : 'py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-700 transition';
+            document.getElementById('tab-register').className = !isLogin ? 'py-2 rounded-xl text-xs font-bold bg-white text-indigo-600 shadow-sm transition' : 'py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-700 transition';
+        }
+        function togglePasswordVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.innerHTML = `<i data-lucide="${isHidden ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+            if (window.lucide) window.lucide.createIcons();
+        }
+        function applyAuthState() {
+            const session = getCurrentSession();
+            const authScreen = document.getElementById('auth-screen');
+            const subtitle = document.getElementById('header-user-subtitle');
+            if (session && session.email) {
+                authScreen.classList.add('hidden');
+                if (subtitle) subtitle.textContent = session.email;
+            } else {
+                authScreen.classList.remove('hidden');
+                if (subtitle) subtitle.textContent = 'Terpisah ketat: Riyal (SAR) & Rupiah (IDR)';
+            }
+            if (window.lucide) window.lucide.createIcons();
+        }
+        function logoutUser() {
+            try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
+            showAuthError('');
+            document.getElementById('login-form').reset();
+            applyAuthState();
+            showToast('Anda telah keluar.');
+        }
+        document.getElementById('register-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            const password = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-password-confirm').value;
+            if (password.length < 6) return showAuthError('Password minimal 6 karakter.');
+            if (password !== confirm) return showAuthError('Konfirmasi password tidak cocok.');
+            const users = getUsers();
+            if (users.some(u => u.email === email)) return showAuthError('Email sudah terdaftar.');
+            users.push({ email, password });
+            saveUsers(users);
+            try { localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ email })); } catch (e) {}
+            showAuthError('');
+            document.getElementById('register-form').reset();
+            applyAuthState();
+            showToast('Akun berhasil dibuat!');
+        });
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+            const found = getUsers().find(u => u.email === email && u.password === password);
+            if (!found) return showAuthError('Email atau password salah.');
+            try { localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ email })); } catch (e) {}
+            showAuthError('');
+            document.getElementById('login-form').reset();
+            applyAuthState();
+            showToast('Berhasil masuk!');
+        });
+
+        // --- Fitur Login Sidik Jari (WebAuthn Platform Authenticator) ---
+        function bufferToBase64(buffer) {
+            const bytes = new Uint8Array(buffer);
+            let binary = '';
+            for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+            return btoa(binary);
+        }
+
+        function base64ToBuffer(base64) {
+            const binary = atob(base64);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+            return bytes.buffer;
+        }
+
+        function isBiometricEnabled() {
+            try { return localStorage.getItem(BIO_ENABLED_KEY) === 'true' && Boolean(localStorage.getItem(BIO_CRED_ID_KEY)); } catch (e) { return false; }
+        }
+
+        function updateBiometricUI() {
+            const enabled = isBiometricEnabled();
+            const badge = document.getElementById('biometric-status-badge');
+            const enableBtn = document.getElementById('btn-enable-biometric');
+            const lockNowBtn = document.getElementById('btn-lock-now');
+            const disableBtn = document.getElementById('btn-disable-biometric');
+            const note = document.getElementById('biometric-support-note');
+            const navBtn = document.getElementById('biometric-settings-btn');
+
+            if (enabled) {
+                badge.textContent = 'Aktif';
+                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                enableBtn.classList.add('hidden');
+                lockNowBtn.classList.remove('hidden');
+                disableBtn.classList.remove('hidden');
+                navBtn.className = 'inline-flex items-center justify-center bg-emerald-50 hover:bg-emerald-100 text-emerald-700 p-2.5 rounded-xl border border-emerald-200 transition';
+            } else {
+                badge.textContent = 'Nonaktif';
+                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
+                enableBtn.classList.remove('hidden');
+                lockNowBtn.classList.add('hidden');
+                disableBtn.classList.add('hidden');
+                navBtn.className = 'inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 p-2.5 rounded-xl border border-slate-200 transition';
+            }
+
+            if (window.PublicKeyCredential) {
+                note.textContent = 'Saat aktif, aplikasi akan meminta sidik jari atau kunci layar HP setiap kali dibuka. Berjalan optimal di HTTPS (misalnya GitHub Pages).';
+            } else {
+                note.textContent = 'Browser ini belum mendukung WebAuthn / sensor sidik jari. Gunakan Chrome di Android atau Safari di iPhone melalui link HTTPS.';
+            }
+        }
+
+        function openBiometricModal() {
+            updateBiometricUI();
+            const m = document.getElementById('biometric-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        function closeBiometricModal() {
+            const m = document.getElementById('biometric-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        async function enableBiometricLock() {
+            if (!window.PublicKeyCredential || !navigator.credentials) {
+                showToast('Perangkat/browser tidak mendukung sidik jari');
+                return;
+            }
+            try {
+                const challenge = new Uint8Array(32);
+                crypto.getRandomValues(challenge);
+                const userId = new Uint8Array(16);
+                crypto.getRandomValues(userId);
+
+                const credential = await navigator.credentials.create({
+                    publicKey: {
+                        challenge,
+                        rp: { name: 'Ceklis Utang' },
+                        user: {
+                            id: userId,
+                            name: 'pengguna@ceklis-utang',
+                            displayName: 'Pemilik Ceklis Utang'
+                        },
+                        pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+                        authenticatorSelection: {
+                            authenticatorAttachment: 'platform',
+                            userVerification: 'required'
+                        },
+                        timeout: 60000
+                    }
+                });
+
+                if (credential && credential.rawId) {
+                    localStorage.setItem(BIO_CRED_ID_KEY, bufferToBase64(credential.rawId));
+                    localStorage.setItem(BIO_ENABLED_KEY, 'true');
+                    updateBiometricUI();
+                    showToast('Sidik jari berhasil diaktifkan!');
+                }
+            } catch (err) {
+                showToast('Aktivasi sidik jari dibatalkan atau tidak didukung di mode ini');
+            }
+        }
+
+        function disableBiometricLock() {
+            try {
+                localStorage.removeItem(BIO_ENABLED_KEY);
+                localStorage.removeItem(BIO_CRED_ID_KEY);
+            } catch (e) {}
+            updateBiometricUI();
+            showToast('Kunci sidik jari dinonaktifkan');
+        }
+
+        function showLockScreen() {
+            const screen = document.getElementById('biometric-lock-screen');
+            document.getElementById('biometric-lock-error').classList.add('hidden');
+            screen.classList.remove('hidden');
+            screen.classList.add('flex');
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        function hideLockScreen() {
+            const screen = document.getElementById('biometric-lock-screen');
+            screen.classList.add('hidden');
+            screen.classList.remove('flex');
+        }
+
+        function lockAppNow() {
+            closeBiometricModal();
+            showLockScreen();
+            unlockWithBiometric();
+        }
+
+        async function unlockWithBiometric() {
+            const errEl = document.getElementById('biometric-lock-error');
+            errEl.classList.add('hidden');
+            const savedId = localStorage.getItem(BIO_CRED_ID_KEY);
+            if (!savedId || !window.PublicKeyCredential) {
+                errEl.textContent = 'Sensor sidik jari tidak tersedia di browser ini.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            try {
+                const challenge = new Uint8Array(32);
+                crypto.getRandomValues(challenge);
+                await navigator.credentials.get({
+                    publicKey: {
+                        challenge,
+                        allowCredentials: [{
+                            id: base64ToBuffer(savedId),
+                            type: 'public-key'
+                        }],
+                        userVerification: 'required',
+                        timeout: 60000
+                    }
+                });
+                hideLockScreen();
+                showToast('Berhasil masuk dengan sidik jari');
+            } catch (err) {
+                errEl.textContent = 'Verifikasi dibatalkan atau gagal. Silakan coba lagi.';
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function bypassLockForDemo() {
+            hideLockScreen();
+            showToast('Aplikasi dibuka');
+        }
+
+        function exportJsonFile() {
+            const payload = { app: 'ceklis-utang-sar-idr', exportedAt: new Date().toISOString(), debts };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = `ceklis-utang-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            closeBackupModal(); showToast('Backup JSON berhasil diunduh');
+        }
+
+        function importJsonFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result || ''));
+                    const items = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.debts) ? parsed.debts : null);
+                    if (!items) return showToast('Format JSON tidak valid');
+                    debts = normalizeDebts(items);
+                    saveData(); closeBackupModal(); showToast(`Berhasil import ${debts.length} transaksi`);
+                } catch (e) { showToast('Gagal membaca file JSON'); }
+                finally { event.target.value = ''; }
+            };
+            reader.readAsText(file);
+        }
+
+        function openModal() {
+            document.getElementById('edit-id').value = '';
+            document.getElementById('modal-title').textContent = 'Tambah Setoran Baru';
+            document.getElementById('label-due').textContent = 'Jatuh Tempo ke-1';
+            document.getElementById('modal-submit-btn').textContent = 'Simpan';
+            document.getElementById('input-due').valueAsDate = new Date();
+            setModalCurrency(currentCurrency);
+            setSelectedCategory('Tabby'); setSelectedStore(''); setSelectedTenor('1');
+            const m = document.getElementById('debt-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+        }
+
+        function openEditModal(id) {
+            const item = debts.find(d => d.id === id);
+            if (!item) return;
+            document.getElementById('edit-id').value = item.id;
+            document.getElementById('modal-title').textContent = 'Edit Transaksi';
+            document.getElementById('label-due').textContent = 'Jatuh Tempo';
+            document.getElementById('modal-submit-btn').textContent = 'Simpan Perubahan';
+            setModalCurrency(item.currency || 'SAR');
+            setSelectedCategory(item.category || 'Tabby');
+            setSelectedStore(item.store || '');
+            document.getElementById('input-title').value = item.title;
+            document.getElementById('input-amount').value = item.amount;
+            document.getElementById('input-due').value = item.dueDate;
+            const match = item.title.match(/^Cicilan\s+\d+\/(\d+)\s*-\s*/);
+            setSelectedTenor(match ? match[1] : '1');
+            const m = document.getElementById('debt-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+        }
+
+        function closeModal() {
+            const m = document.getElementById('debt-modal'); m.classList.add('hidden'); m.classList.remove('flex');
+            document.getElementById('debt-form').reset(); document.getElementById('edit-id').value = '';
+            document.getElementById('installment-preview').classList.add('hidden');
+        }
+
+        function setSelectedCategory(cat) {
+            document.getElementById('input-category').value = cat;
+            const active = {
+                'Tabby': 'border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-bold',
+                'Tamara': 'border-2 border-amber-500 bg-amber-50 text-amber-800 font-bold',
+                'Bank': 'border-2 border-blue-600 bg-blue-50 text-blue-800 font-bold',
+                'Lainnya': 'border-2 border-slate-600 bg-slate-100 text-slate-900 font-bold'
+            };
+            document.querySelectorAll('.cat-chip').forEach(btn => {
+                btn.className = btn.dataset.cat === cat
+                    ? `cat-chip flex items-center justify-center p-2.5 rounded-xl text-xs transition ${active[cat] || active['Lainnya']}`
+                    : 'cat-chip flex items-center justify-center p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold transition';
+            });
+        }
+        document.querySelectorAll('.cat-chip').forEach(btn => btn.addEventListener('click', () => setSelectedCategory(btn.dataset.cat)));
+
+        function setSelectedStore(store) {
+            document.getElementById('input-store').value = store;
+            document.querySelectorAll('.store-chip').forEach(btn => {
+                btn.className = (btn.dataset.store === store && store !== '')
+                    ? 'store-chip py-2 px-2 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-xs font-bold text-indigo-700 transition'
+                    : 'store-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 transition';
+            });
+        }
+        document.querySelectorAll('.store-chip').forEach(btn => btn.addEventListener('click', () => {
+            const cur = document.getElementById('input-store').value;
+            setSelectedStore(cur === btn.dataset.store ? '' : btn.dataset.store);
+        }));
+
+        function setSelectedTenor(tenor) {
+            document.getElementById('input-tenor').value = tenor;
+            document.querySelectorAll('.tenor-chip').forEach(btn => {
+                btn.className = btn.dataset.tenor === String(tenor)
+                    ? 'tenor-chip py-2 px-1 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-700 text-xs font-bold transition'
+                    : 'tenor-chip py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold transition';
+            });
+            updateInstallmentPreview();
+        }
+        document.querySelectorAll('.tenor-chip').forEach(btn => btn.addEventListener('click', () => setSelectedTenor(btn.dataset.tenor)));
+
+        function updateInstallmentPreview() {
+            const amount = parseFloat(document.getElementById('input-amount').value);
+            const tenor = parseInt(document.getElementById('input-tenor').value, 10) || 1;
+            const curr = document.getElementById('input-currency').value || 'SAR';
+            const el = document.getElementById('installment-preview');
+            if (tenor > 1 && amount > 0) {
+                el.textContent = `Perkiraan: ${formatMoney(amount / tenor, curr)} / bulan × ${tenor} bulan`;
+                el.classList.remove('hidden');
+            } else el.classList.add('hidden');
+        }
+        document.getElementById('input-amount').addEventListener('input', updateInstallmentPreview);
+
+        document.getElementById('debt-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const editId = document.getElementById('edit-id').value;
+            const currency = document.getElementById('input-currency').value === 'IDR' ? 'IDR' : 'SAR';
+            const category = document.getElementById('input-category').value;
+            const store = document.getElementById('input-store').value;
+            const baseTitle = document.getElementById('input-title').value.trim();
+            const totalAmount = parseFloat(document.getElementById('input-amount').value);
+            const firstDue = document.getElementById('input-due').value;
+            const tenor = parseInt(document.getElementById('input-tenor').value, 10) || 1;
+            const roundVal = (n) => currency === 'IDR' ? Math.round(n) : Number(n.toFixed(2));
+
+            if (editId) {
+                const idx = debts.findIndex(d => d.id === editId);
+                if (idx !== -1) {
+                    if (tenor > 1) {
+                        const oldPaid = debts[idx].paid;
+                        debts.splice(idx, 1);
+                        const perMonth = roundVal(totalAmount / tenor);
+                        const baseId = Date.now();
+                        for (let i = 0; i < tenor; i++) {
+                            debts.push({
+                                id: `${baseId}-${i + 1}`, currency, category, store,
+                                title: `Cicilan ${i + 1}/${tenor} - ${baseTitle.replace(/^Cicilan\s+\d+\/\d+\s*-\s*/, '')}`,
+                                amount: i === tenor - 1 ? roundVal(totalAmount - perMonth * (tenor - 1)) : perMonth,
+                                dueDate: addMonths(firstDue, i), paid: i === 0 ? oldPaid : false
+                            });
+                        }
+                    } else {
+                        debts[idx] = { ...debts[idx], currency, category, store, title: baseTitle, amount: totalAmount, dueDate: firstDue };
+                    }
+                    showToast('Transaksi diperbarui');
+                }
+            } else if (tenor === 1) {
+                debts.push({ id: String(Date.now()), currency, category, store, title: baseTitle, amount: totalAmount, dueDate: firstDue, paid: false });
+                showToast(`Tagihan ${currency} ditambahkan`);
+            } else {
+                const perMonth = roundVal(totalAmount / tenor);
+                const baseId = Date.now();
+                for (let i = 0; i < tenor; i++) {
+                    debts.push({
+                        id: `${baseId}-${i + 1}`, currency, category, store,
+                        title: `Cicilan ${i + 1}/${tenor} - ${baseTitle}`,
+                        amount: i === tenor - 1 ? roundVal(totalAmount - perMonth * (tenor - 1)) : perMonth,
+                        dueDate: addMonths(firstDue, i), paid: false
+                    });
+                }
+                showToast(`${tenor} cicilan ${currency} dibuat`);
+            }
+            setCurrencyTab(currency);
+            saveData(); closeModal();
+        });
+
+        function openConfirmModal(ids, isClearPaid = false) {
+            pendingDeleteIds = ids; clearPaidMode = isClearPaid;
+            const m = document.getElementById('confirm-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeConfirmModal() {
+            pendingDeleteIds = []; clearPaidMode = false;
+            const m = document.getElementById('confirm-modal'); m.classList.add('hidden'); m.classList.remove('flex');
+        }
+        function requestDelete(id) { openConfirmModal([id], false); }
+        function requestDeleteGroup(csv) { const ids = csv.split(',').filter(Boolean); if (ids.length) openConfirmModal(ids, false); }
+        function clearPaidDebts() {
+            const ids = debts.filter(d => d.currency === currentCurrency && d.paid).map(d => d.id);
+            if (ids.length) openConfirmModal(ids, true);
+        }
+        document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+            if (pendingDeleteIds.length) {
+                debts = debts.filter(d => !pendingDeleteIds.includes(d.id));
+                saveData();
+                showToast(clearPaidMode ? 'Transaksi lunas dihapus' : 'Tagihan dihapus');
+            }
+            closeConfirmModal();
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.addEventListener('click', () => {
+            currentCategory = btn.dataset.filter;
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.className = b.dataset.filter === currentCategory
+                    ? 'filter-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-indigo-600 text-white shadow-sm font-semibold'
+                    : 'filter-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-slate-50 text-slate-600 hover:bg-slate-100 font-medium';
+            });
+            renderApp();
+        }));
+
+        document.querySelectorAll('.status-pill').forEach(btn => btn.addEventListener('click', () => {
+            currentStatus = btn.dataset.status;
+            document.querySelectorAll('.status-pill').forEach(b => {
+                b.className = b.dataset.status === currentStatus
+                    ? 'status-pill px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition'
+                    : 'status-pill px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition';
+            });
+            renderApp();
+        }));
+
+        function renderApp() {
+            const sarCount = debts.filter(d => d.currency === 'SAR').length;
+            const idrCount = debts.filter(d => d.currency === 'IDR').length;
+            document.getElementById('count-badge-SAR').textContent = sarCount;
+            document.getElementById('count-badge-IDR').textContent = idrCount;
+
+            document.getElementById('dashboard-currency-title').textContent = currentCurrency === 'IDR' ? 'Progres Pembayaran (Rupiah IDR)' : 'Progres Pembayaran (Riyal SAR)';
+            document.getElementById('history-title').textContent = currentCurrency === 'IDR' ? 'Histori Transaksi (IDR)' : 'Histori Transaksi (SAR)';
+            document.getElementById('empty-state-desc').textContent = `Belum ada tagihan ${currentCurrency}. Klik + Tambah untuk mencatat.`;
+
+            const currDebts = debts.filter(d => d.currency === currentCurrency);
+            const catFiltered = currDebts.filter(d => currentCategory === 'Semua' || d.category === currentCategory);
+
+            const total = catFiltered.reduce((s, i) => s + i.amount, 0);
+            const paid = catFiltered.filter(i => i.paid).reduce((s, i) => s + i.amount, 0);
+            const remaining = total - paid;
+            const pct = total > 0 ? Math.round((paid / total) * 100) : 0;
+
+            document.getElementById('total-amount').textContent = formatMoney(total, currentCurrency);
+            document.getElementById('paid-amount').textContent = formatMoney(paid, currentCurrency);
+            document.getElementById('remaining-amount').textContent = formatMoney(remaining, currentCurrency);
+            document.getElementById('progress-text').textContent = `${pct}% Lunas`;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            const allCurrPaid = currDebts.length > 0 && currDebts.every(d => d.paid);
+            document.getElementById('header-check-icon').className = allCurrPaid
+                ? 'bg-emerald-500 text-white p-2 rounded-xl shadow-sm transition-colors duration-300 flex-shrink-0'
+                : 'bg-indigo-600 text-white p-2 rounded-xl shadow-sm transition-colors duration-300 flex-shrink-0';
+            document.getElementById('all-done-badge').classList.toggle('hidden', !allCurrPaid);
+            const allDoneCheck = document.getElementById('history-all-done-check');
+            allDoneCheck.classList.toggle('hidden', !allCurrPaid);
+            allDoneCheck.classList.toggle('flex', allCurrPaid);
+
+            const categories = ['Tabby', 'Tamara', 'Bank', 'Lainnya'];
+            const catColors = {
+                'Tabby': { bg: 'bg-emerald-50/70 border-emerald-100', title: 'text-emerald-800', bar: 'bg-emerald-500' },
+                'Tamara': { bg: 'bg-amber-50/70 border-amber-100', title: 'text-amber-800', bar: 'bg-amber-500' },
+                'Bank': { bg: 'bg-blue-50/70 border-blue-100', title: 'text-blue-800', bar: 'bg-blue-500' },
+                'Lainnya': { bg: 'bg-slate-50 border-slate-200', title: 'text-slate-700', bar: 'bg-slate-500' }
+            };
+            document.getElementById('category-totals-grid').innerHTML = categories.map(cat => {
+                const items = currDebts.filter(d => d.category === cat);
+                const cTotal = items.reduce((s, i) => s + i.amount, 0);
+                const cPaid = items.filter(i => i.paid).reduce((s, i) => s + i.amount, 0);
+                const cRem = cTotal - cPaid;
+                const cPct = cTotal > 0 ? Math.round((cPaid / cTotal) * 100) : 0;
+                const st = catColors[cat];
+                const ring = currentCategory === cat ? 'ring-2 ring-indigo-500 ring-offset-1' : '';
+                return `<div class="rounded-xl p-2.5 border ${st.bg} ${ring} transition">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-bold ${st.title}">${cat}</span>
+                        <span class="text-[10px] font-semibold text-slate-500">${cRem === 0 && cTotal > 0 ? 'Lunas' : `${cPct}%`}</span>
+                    </div>
+                    <p class="text-xs font-bold text-slate-900 truncate">${formatMoney(cRem, currentCurrency)}</p>
+                    <div class="w-full bg-white/80 rounded-full h-1.5 my-1.5 overflow-hidden">
+                        <div class="${st.bar} h-1.5 rounded-full" style="width:${cPct}%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[9px] text-slate-500">
+                        <span>Total:</span><span class="font-semibold">${formatMoney(cTotal, currentCurrency)}</span>
+                    </div>
+                </div>`;
+            }).join('');
+
+            // Ceklis per cicilan
+            const checklistSection = document.getElementById('monthly-checklist-section');
+            const checklistGrid = document.getElementById('monthly-checklist-grid');
+            const groups = {};
+            catFiltered.forEach(item => {
+                const m = item.title.match(/^Cicilan\s+(\d+)\/(\d+)\s*-\s*(.+)$/);
+                if (m) {
+                    const key = `${item.category}||${m[3]}||${m[2]}`;
+                    if (!groups[key]) groups[key] = { category: item.category, store: item.store || '', name: m[3], total: Number(m[2]), items: [] };
+                    groups[key].items.push({ ...item, index: Number(m[1]) });
+                }
+            });
+            const keys = Object.keys(groups);
+            document.getElementById('clear-paid-btn').classList.toggle('hidden', !currDebts.some(d => d.paid));
+            if (keys.length === 0) {
+                checklistSection.classList.add('hidden');
+            } else {
+                checklistSection.classList.remove('hidden');
+                checklistGrid.innerHTML = keys.map(k => {
+                    const g = groups[k]; g.items.sort((a, b) => a.index - b.index);
+                    const paidCount = g.items.filter(i => i.paid).length;
+                    const done = paidCount === g.total;
+                    const badge = categoryBadges[g.category] || categoryBadges['Lainnya'];
+                    const csv = g.items.map(i => i.id).join(',');
+                    return `<div class="bg-slate-50 rounded-xl p-3 border ${done ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-100'}">
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${badge}">${g.category}</span>
+                                ${g.store ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">${g.store}</span>` : ''}
+                                <span class="text-xs font-semibold text-slate-800 truncate">${g.name}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 flex-shrink-0">
+                                <span class="text-[11px] font-bold ${done ? 'text-emerald-600' : 'text-indigo-600'}">${paidCount}/${g.total} Lunas</span>
+                                <button type="button" onclick="requestDeleteGroup('${csv}')" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                            ${g.items.map(it => `<button type="button" onclick="togglePaid('${it.id}')" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-center transition ${it.paid ? 'bg-emerald-500 border-emerald-500 text-white shadow-sm' : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-400'}">
+                                <span class="text-[10px] font-bold">Bln ${it.index}</span>
+                                <span class="text-[9px] mt-0.5 ${it.paid ? 'text-emerald-50' : 'text-slate-400'}">${it.paid ? '✓ Lunas' : formatMoney(it.amount, currentCurrency)}</span>
+                            </button>`).join('')}
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+
+            // Histori
+            const statusLabels = { all: 'Semua Status', unpaid: 'Belum Dibayar', paid: 'Sudah Lunas' };
+            document.getElementById('history-status-badge').textContent = statusLabels[currentStatus];
+            const filtered = catFiltered.filter(d => currentStatus === 'paid' ? d.paid : (currentStatus === 'unpaid' ? !d.paid : true)).sort((a, b) => b.dueDate.localeCompare(a.dueDate));
+            const histPaidCount = catFiltered.filter(d => d.paid).length;
+            const histUnpaidCount = catFiltered.length - histPaidCount;
+            const histRemSum = catFiltered.filter(d => !d.paid).reduce((s, d) => s + d.amount, 0);
+            document.getElementById('history-remaining-amount').textContent = formatMoney(histRemSum, currentCurrency);
+            document.getElementById('history-installment-count').textContent = `${histUnpaidCount}x sisa (${histPaidCount}/${catFiltered.length} lunas)`;
+            document.getElementById('empty-state').classList.toggle('hidden', filtered.length !== 0);
+            document.getElementById('history-count').textContent = `${filtered.length} transaksi`;
+
+            const histList = document.getElementById('history-list');
+            histList.innerHTML = filtered.map(item => {
+                const badge = categoryBadges[item.category] || categoryBadges['Lainnya'];
+                const overdue = isOverdue(item.dueDate, item.paid);
+                return `<div class="flex items-center justify-between gap-2.5 bg-slate-50 rounded-xl p-3 border ${item.paid ? 'border-emerald-100' : (overdue ? 'border-rose-200 bg-rose-50/30' : 'border-slate-200')}">
+                    <div class="min-w-0">
+                        <div class="flex items-center flex-wrap gap-1 mb-0.5">
+                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded border ${badge}">${item.category}</span>
+                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-700">${item.currency}</span>
+                            ${item.store ? `<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">${item.store}</span>` : ''}
+                            <span class="text-xs font-semibold text-slate-800 truncate ${item.paid ? 'line-through text-slate-400' : ''}">${item.title}</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-[10px] text-slate-500">
+                            <span>${formatDate(item.dueDate)}</span><span>•</span>
+                            <span class="font-bold ${item.paid ? 'text-emerald-600' : (overdue ? 'text-rose-600' : 'text-slate-700')}">${formatMoney(item.amount, item.currency)}</span>
+                            ${overdue ? `<span class="text-rose-600 font-semibold">Terlambat</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 flex-shrink-0">
+                        <button type="button" onclick="togglePaid('${item.id}')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-semibold ${item.paid ? 'text-amber-600' : 'text-emerald-600'} hover:bg-slate-100 transition">${item.paid ? 'Batal' : 'Lunas'}</button>
+                        <button type="button" onclick="openEditModal('${item.id}')" class="p-1.5 rounded-lg bg-white border border-slate-200 text-indigo-600 hover:bg-indigo-50 transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                        <button type="button" onclick="requestDelete('${item.id}')" class="p-1.5 rounded-lg bg-white border border-slate-200 text-rose-600 hover:bg-rose-50 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                </div>`;
+            }).join('');
+
+            // Histori selesai
+            const completed = catFiltered.filter(d => d.paid).sort((a, b) => b.dueDate.localeCompare(a.dueDate));
+            const completedSum = completed.reduce((s, d) => s + d.amount, 0);
+            document.getElementById('completed-history-summary').textContent = `${completed.length} transaksi • ${formatMoney(completedSum, currentCurrency)}`;
+            document.getElementById('completed-history-list').innerHTML = completed.length === 0
+                ? `<p class="text-xs text-slate-400 text-center py-3 bg-slate-50 rounded-xl border border-dashed border-slate-200">Belum ada transaksi ${currentCurrency} yang lunas.</p>`
+                : completed.map(item => {
+                    const badge = categoryBadges[item.category] || categoryBadges['Lainnya'];
+                    return `<div class="flex items-center justify-between gap-2.5 bg-emerald-50/40 rounded-xl p-2.5 border border-emerald-100">
+                        <div class="min-w-0">
+                            <div class="flex items-center flex-wrap gap-1 mb-0.5">
+                                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded border ${badge}">${item.category}</span>
+                                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-white text-slate-700 border border-slate-200">${item.currency}</span>
+                                ${item.store ? `<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-white text-indigo-700 border border-indigo-200">${item.store}</span>` : ''}
+                                <span class="text-xs font-semibold text-slate-700 truncate">${item.title}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 text-[10px] text-slate-500">
+                                <span>${formatDate(item.dueDate)}</span><span>•</span>
+                                <span class="font-bold text-emerald-700">${formatMoney(item.amount, item.currency)}</span>
+                            </div>
+                        </div>
+                        <button type="button" onclick="togglePaid('${item.id}')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-semibold text-slate-600 hover:bg-slate-100 transition">Batal</button>
+                    </div>`;
+                }).join('');
+
+            if (window.lucide) window.lucide.createIcons();
+            ['history-list', 'monthly-checklist-grid'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) { el.classList.remove('animate-switch'); void el.offsetWidth; el.classList.add('animate-switch'); }
+            });
+        }
+
+        renderApp();
+        applyAuthState();
+        updateBiometricUI();
+        if (getCurrentSession() && isBiometricEnabled()) {
+            showLockScreen();
+        }
+    </script>
+</body>
+</html>
