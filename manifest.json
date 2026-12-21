@@ -1,0 +1,28 @@
+{
+"id": "./?v=10",
+"name": "Ceklis Utang - SAR & PayLater IDR",
+"short_name": "Ceklis Utang",
+"description": "Catat dan ceklis cicilan Riyal (SAR) serta PayLater Indonesia (IDR) secara terpisah dan rapi.",
+"start_url": "./index.html",
+"scope": "./",
+"display": "standalone",
+"orientation": "portrait",
+"background_color": "#ffc800",
+"theme_color": "#ff9500",
+"lang": "id",
+"categories": ["finance", "productivity"],
+"icons": [
+{
+"src": "./icon.svg?v=10",
+"sizes": "192x192",
+"type": "image/svg+xml",
+"purpose": "any"
+},
+{
+"src": "./icon.svg?v=10",
+"sizes": "512x512",
+"type": "image/svg+xml",
+"purpose": "any maskable"
+}
+]
+}
